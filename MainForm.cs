@@ -12,6 +12,7 @@ namespace KakeiboApp
 
         // 収支のデータの一覧のファイル名を入れておく定数(constなので)
         private const string RecordsFileName = "kakeiborecords.json";
+        private const string BrokenRecordsFileName = "kakeiborecords_broken.json";
 
         // 表示用の一覧：選んだ年月の分だけを入れておく箱。画面はこっちを映す
         private readonly BindingList<Record> selectedRecords = new BindingList<Record>();
@@ -253,20 +254,39 @@ namespace KakeiboApp
                 return;
             }
 
-            //  ファイルがあれば、ファイルの中身を読みこむ
-            string jsonString = File.ReadAllText(RecordsFileName);
-            //  Recordの一覧に戻す
-            var loadedRecords = JsonSerializer.Deserialize<List<Record>>(jsonString);
-
-            //　1件ずつ帳簿に入れる nullだったら処理を終了する
-            if (loadedRecords == null)
+            try
             {
-                return;
+                // エラーが起きるかもしれない処理
+                //  ファイルがあれば、ファイルの中身を読みこむ
+                string jsonString = File.ReadAllText(RecordsFileName);
+                //  Recordの一覧に戻す
+                var loadedRecords = JsonSerializer.Deserialize<List<Record>>(jsonString);
+
+                //　1件ずつ帳簿に入れる nullだったら処理を終了する
+                if (loadedRecords == null)
+                {
+                    return;
+                }
+
+                foreach (var record in loadedRecords)
+                {
+                    records.Add(record);
+                }
             }
-
-            foreach (var record in loadedRecords)
+            catch (JsonException)// 今回exは使わない。表示してもお母さんはわからないから。
             {
-                records.Add(record);
+                // エラーが起きたときにやること
+                // 壊れたファイルを別の名前に変えて避難させる
+                File.Move(RecordsFileName, BrokenRecordsFileName,true);
+                /*
+                 * File.Move は何も返さないメソッドなので、string jsonString = の部分はいりません。
+                 * SaveRecords() を呼ぶときのように、1行の命令として書きます。
+                 * File.Move の3つ目は「移動先に同じ名前のファイルがあったら、上書きしていいか」を true / false で答える欄です。
+                 */
+
+                // メッセージを出す
+                MessageBox.Show("家計簿データが読み込めませんでした。征弘に連絡してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
         }
@@ -411,6 +431,7 @@ namespace KakeiboApp
             // 文字を数値に変換出来たらtrue、できなかったらfalseで返す
             if (!int.TryParse(amountTextBox.Text, out int amount) || amount <= 0) // outは「結果をこの変数に入れて返すよ」という意味
             {
+                MessageBox.Show("金額は1以上の数字で入力してください。");
                 return;
             }
 

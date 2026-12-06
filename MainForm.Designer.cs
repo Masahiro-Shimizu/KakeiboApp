@@ -34,6 +34,7 @@
             menuStrip1 = new MenuStrip();
             ファイルToolStripMenuItem = new ToolStripMenuItem();
             設定ToolStripMenuItem = new ToolStripMenuItem();
+            fixedCostToolStripMenuItem = new ToolStripMenuItem();
             categoryComboBox = new ComboBox();
             categoryLabel = new Label();
             memoLabel = new Label();
@@ -51,13 +52,16 @@
             monthPicker = new DateTimePicker();
             nextMonthButton = new Button();
             totalSummaryLabel = new Label();
-            guideLabel = new Label();
             yearSummaryLabel = new Label();
             shopLabel = new Label();
             shopTextBox = new TextBox();
             inputTableLayoutPanel = new TableLayoutPanel();
             updateButton = new Button();
             cancelButton = new Button();
+            guideLabel = new Label();
+            inputFiexdLabel = new Label();
+            fixedCostComboBox = new ComboBox();
+            fixedCostButton = new Button();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)recordsDataGridView).BeginInit();
             inputTableLayoutPanel.SuspendLayout();
@@ -92,10 +96,19 @@
             // 
             // 設定ToolStripMenuItem
             // 
+            設定ToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { fixedCostToolStripMenuItem });
             設定ToolStripMenuItem.Font = new Font("Yu Gothic UI", 16.125F, FontStyle.Regular, GraphicsUnit.Point, 128);
             設定ToolStripMenuItem.Name = "設定ToolStripMenuItem";
             設定ToolStripMenuItem.Size = new Size(131, 63);
             設定ToolStripMenuItem.Text = "設定";
+            // 
+            // fixedCostToolStripMenuItem
+            // 
+            fixedCostToolStripMenuItem.Font = new Font("Yu Gothic UI", 13.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            fixedCostToolStripMenuItem.Name = "fixedCostToolStripMenuItem";
+            fixedCostToolStripMenuItem.Size = new Size(351, 58);
+            fixedCostToolStripMenuItem.Text = "固定費設定";
+            fixedCostToolStripMenuItem.Click += fixedCostToolStripMenuItem_Click;
             // 
             // categoryComboBox
             // 
@@ -108,6 +121,7 @@
             categoryComboBox.Name = "categoryComboBox";
             categoryComboBox.Size = new Size(468, 73);
             categoryComboBox.TabIndex = 4;
+            categoryComboBox.SelectedIndexChanged += categoryComboBox_SelectedIndexChanged;
             categoryComboBox.Enter += categoryComboBox_Enter;
             // 
             // categoryLabel
@@ -144,7 +158,7 @@
             // 
             incomeRadioButton.AutoSize = true;
             incomeRadioButton.Font = new Font("Yu Gothic UI", 18F);
-            incomeRadioButton.Location = new Point(23, 194);
+            incomeRadioButton.Location = new Point(11, 354);
             incomeRadioButton.Name = "incomeRadioButton";
             incomeRadioButton.Size = new Size(155, 69);
             incomeRadioButton.TabIndex = 10;
@@ -157,7 +171,7 @@
             expenseRadioButton.AutoSize = true;
             expenseRadioButton.Checked = true;
             expenseRadioButton.Font = new Font("Yu Gothic UI", 18F);
-            expenseRadioButton.Location = new Point(255, 194);
+            expenseRadioButton.Location = new Point(243, 354);
             expenseRadioButton.Name = "expenseRadioButton";
             expenseRadioButton.Size = new Size(155, 69);
             expenseRadioButton.TabIndex = 11;
@@ -183,18 +197,19 @@
             recordsDataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dataGridViewCellStyle2.BackColor = SystemColors.Window;
-            dataGridViewCellStyle2.Font = new Font("Yu Gothic UI", 13.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            dataGridViewCellStyle2.Font = new Font("Yu Gothic UI", 16.125F, FontStyle.Regular, GraphicsUnit.Point, 128);
             dataGridViewCellStyle2.ForeColor = SystemColors.ControlText;
             dataGridViewCellStyle2.SelectionBackColor = SystemColors.Highlight;
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             recordsDataGridView.DefaultCellStyle = dataGridViewCellStyle2;
-            recordsDataGridView.Location = new Point(23, 536);
+            recordsDataGridView.Location = new Point(23, 696);
             recordsDataGridView.Name = "recordsDataGridView";
             recordsDataGridView.ReadOnly = true;
             recordsDataGridView.RowHeadersWidth = 82;
+            recordsDataGridView.RowTemplate.Height = 50;
             recordsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            recordsDataGridView.Size = new Size(2361, 671);
+            recordsDataGridView.Size = new Size(2361, 700);
             recordsDataGridView.TabIndex = 12;
             recordsDataGridView.CellClick += recordsDataGridView_CellClick;
             // 
@@ -213,7 +228,7 @@
             // 
             addButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             addButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            addButton.Location = new Point(2169, 439);
+            addButton.Location = new Point(2157, 599);
             addButton.Name = "addButton";
             addButton.Size = new Size(215, 76);
             addButton.TabIndex = 14;
@@ -227,7 +242,7 @@
             summaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             summaryLabel.AutoSize = true;
             summaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            summaryLabel.Location = new Point(12, 1246);
+            summaryLabel.Location = new Point(12, 1435);
             summaryLabel.Name = "summaryLabel";
             summaryLabel.Size = new Size(136, 71);
             summaryLabel.TabIndex = 15;
@@ -258,7 +273,7 @@
             // 
             deleteButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             deleteButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            deleteButton.Location = new Point(1668, 438);
+            deleteButton.Location = new Point(1656, 598);
             deleteButton.Name = "deleteButton";
             deleteButton.Size = new Size(225, 75);
             deleteButton.TabIndex = 18;
@@ -269,7 +284,7 @@
             // prevMonthButton
             // 
             prevMonthButton.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            prevMonthButton.Location = new Point(29, 436);
+            prevMonthButton.Location = new Point(17, 596);
             prevMonthButton.Name = "prevMonthButton";
             prevMonthButton.Size = new Size(131, 78);
             prevMonthButton.TabIndex = 19;
@@ -283,7 +298,7 @@
             monthPicker.CustomFormat = "yyyy年MM月";
             monthPicker.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             monthPicker.Format = DateTimePickerFormat.Custom;
-            monthPicker.Location = new Point(203, 459);
+            monthPicker.Location = new Point(191, 619);
             monthPicker.Name = "monthPicker";
             monthPicker.Size = new Size(223, 50);
             monthPicker.TabIndex = 20;
@@ -292,7 +307,7 @@
             // nextMonthButton
             // 
             nextMonthButton.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            nextMonthButton.Location = new Point(480, 436);
+            nextMonthButton.Location = new Point(468, 596);
             nextMonthButton.Name = "nextMonthButton";
             nextMonthButton.Size = new Size(131, 78);
             nextMonthButton.TabIndex = 21;
@@ -305,29 +320,18 @@
             totalSummaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             totalSummaryLabel.AutoSize = true;
             totalSummaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            totalSummaryLabel.Location = new Point(12, 1438);
+            totalSummaryLabel.Location = new Point(12, 1627);
             totalSummaryLabel.Name = "totalSummaryLabel";
             totalSummaryLabel.Size = new Size(189, 71);
             totalSummaryLabel.TabIndex = 22;
             totalSummaryLabel.Text = "全期間";
-            // 
-            // guideLabel
-            // 
-            guideLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            guideLabel.BackColor = Color.Aquamarine;
-            guideLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            guideLabel.Location = new Point(-60, 67);
-            guideLabel.Name = "guideLabel";
-            guideLabel.Size = new Size(2567, 106);
-            guideLabel.TabIndex = 23;
-            guideLabel.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // yearSummaryLabel
             // 
             yearSummaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             yearSummaryLabel.AutoSize = true;
             yearSummaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            yearSummaryLabel.Location = new Point(12, 1341);
+            yearSummaryLabel.Location = new Point(12, 1530);
             yearSummaryLabel.Name = "yearSummaryLabel";
             yearSummaryLabel.Size = new Size(136, 71);
             yearSummaryLabel.TabIndex = 24;
@@ -372,7 +376,7 @@
             inputTableLayoutPanel.Controls.Add(categoryComboBox, 1, 1);
             inputTableLayoutPanel.Controls.Add(amountTextBox, 2, 1);
             inputTableLayoutPanel.Controls.Add(memoTextBox, 4, 1);
-            inputTableLayoutPanel.Location = new Point(23, 269);
+            inputTableLayoutPanel.Location = new Point(11, 429);
             inputTableLayoutPanel.Name = "inputTableLayoutPanel";
             inputTableLayoutPanel.RowCount = 2;
             inputTableLayoutPanel.RowStyles.Add(new RowStyle());
@@ -385,7 +389,7 @@
             updateButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             updateButton.Enabled = false;
             updateButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            updateButton.Location = new Point(1922, 438);
+            updateButton.Location = new Point(1910, 598);
             updateButton.Name = "updateButton";
             updateButton.Size = new Size(215, 76);
             updateButton.TabIndex = 28;
@@ -398,7 +402,7 @@
             cancelButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             cancelButton.Enabled = false;
             cancelButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            cancelButton.Location = new Point(1250, 442);
+            cancelButton.Location = new Point(1238, 602);
             cancelButton.Name = "cancelButton";
             cancelButton.Size = new Size(373, 76);
             cancelButton.TabIndex = 29;
@@ -406,11 +410,57 @@
             cancelButton.UseVisualStyleBackColor = true;
             cancelButton.Click += cancelButton_Click;
             // 
+            // guideLabel
+            // 
+            guideLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            guideLabel.BackColor = Color.Aquamarine;
+            guideLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            guideLabel.Location = new Point(-60, 67);
+            guideLabel.Name = "guideLabel";
+            guideLabel.Size = new Size(2567, 106);
+            guideLabel.TabIndex = 23;
+            guideLabel.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // inputFiexdLabel
+            // 
+            inputFiexdLabel.AutoSize = true;
+            inputFiexdLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            inputFiexdLabel.Location = new Point(23, 239);
+            inputFiexdLabel.Name = "inputFiexdLabel";
+            inputFiexdLabel.Size = new Size(376, 71);
+            inputFiexdLabel.TabIndex = 30;
+            inputFiexdLabel.Text = "固定費から入力";
+            // 
+            // fixedCostComboBox
+            // 
+            fixedCostComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            fixedCostComboBox.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            fixedCostComboBox.FormattingEnabled = true;
+            fixedCostComboBox.Location = new Point(416, 242);
+            fixedCostComboBox.Name = "fixedCostComboBox";
+            fixedCostComboBox.Size = new Size(829, 73);
+            fixedCostComboBox.TabIndex = 31;
+            fixedCostComboBox.SelectedIndexChanged += fixedCostComboBox_SelectedIndexChanged;
+            // 
+            // fixedCostButton
+            // 
+            fixedCostButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            fixedCostButton.Location = new Point(2057, 242);
+            fixedCostButton.Name = "fixedCostButton";
+            fixedCostButton.Size = new Size(334, 87);
+            fixedCostButton.TabIndex = 32;
+            fixedCostButton.Text = "固定費の設定";
+            fixedCostButton.UseVisualStyleBackColor = true;
+            fixedCostButton.Click += fixedCostToolStripMenuItem_Click;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(13F, 32F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2441, 1556);
+            ClientSize = new Size(2441, 1745);
+            Controls.Add(fixedCostButton);
+            Controls.Add(fixedCostComboBox);
+            Controls.Add(inputFiexdLabel);
             Controls.Add(cancelButton);
             Controls.Add(updateButton);
             Controls.Add(inputTableLayoutPanel);
@@ -463,12 +513,16 @@
         private DateTimePicker monthPicker;
         private Button nextMonthButton;
         private Label totalSummaryLabel;
-        private Label guideLabel;
         private Label yearSummaryLabel;
         private Label shopLabel;
         private TextBox shopTextBox;
         private TableLayoutPanel inputTableLayoutPanel;
         private Button updateButton;
         private Button cancelButton;
+        private Label guideLabel;
+        private ToolStripMenuItem fixedCostToolStripMenuItem;
+        private Label inputFiexdLabel;
+        private ComboBox fixedCostComboBox;
+        private Button fixedCostButton;
     }
 }

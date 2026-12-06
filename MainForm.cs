@@ -20,6 +20,9 @@ namespace KakeiboApp
         // 今月の1日を基準にする　＜＞ボタンで切り替える時の基準になる値 ここはむずかしかった
         private DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
+        // 固定費の一覧を持つ箱を作成する
+        private readonly BindingList<FixedCost> fixedCosts = new BindingList<FixedCost>();
+
         #endregion
 
         #region コンストラクタ
@@ -29,6 +32,8 @@ namespace KakeiboApp
             InitializeComponent();
             // この画面はこの帳簿を映してね とつなぐ
             recordsDataGridView.DataSource = selectedRecords;
+            fixedCostComboBox.DataSource = fixedCosts;
+            fixedCostComboBox.DisplayMember = "Name";
             // 列名が英語のままなので日本語にする
             SetupColumns();
 
@@ -41,11 +46,20 @@ namespace KakeiboApp
             // 読み込んだデータで合計を表示する
             UpdateSummary();
 
+            // 固定費の読み込みを呼ぶ
+            FixedCostRead();
+
             this.guideLabel.Text = "支出が選ばれています。お金が入ったときは『収入』を選んでください";
         }
         #endregion
 
         #region イベントハンドラ
+        private void fixedCostToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var fixedCostForm = new FixedCostForm();
+            fixedCostForm.ShowDialog();
+            FixedCostRead();
+        }
 
         private void addButton_Click(object sender, EventArgs e)
         {
@@ -79,23 +93,18 @@ namespace KakeiboApp
             monthPicker.Value = record.Date;
 
             // 入力欄をクリア
-            amountTextBox.Clear();
-            memoTextBox.Clear();
-            amountTextBox.Focus();
-            shopTextBox.Clear();
+            ClearInputs();
 
             // 追加したらすぐに保存する
             SaveRecords();
 
+            // 表示を「選んだ年月の分」に更新する
             RefreshDisplay();
 
             // 収入や支出の合計を計算しなおす
             UpdateSummary();
 
             this.guideLabel.Text = "追加しました。";
-
-            updateButton.Enabled = false;
-            cancelButton.Enabled = false;
         }
 
         private void deleteButton_Click(object sender, EventArgs e)
@@ -157,153 +166,8 @@ namespace KakeiboApp
 
             this.guideLabel.Text = "削除しました。";
 
-            addButton.Enabled = true;
-            updateButton.Enabled = false;
-            cancelButton.Enabled = false;
+            SetNormalMode();
         }
-
-
-        #endregion
-
-        #region 画面表示
-
-        // 列の見出しや表示形式を整える
-        private void SetupColumns()
-        {
-            var cols = recordsDataGridView.Columns;
-            cols["Date"].HeaderText = "日付";
-            cols["Date"].DefaultCellStyle.Format = "yyyy/MM/dd";
-            cols["Category"].HeaderText = "カテゴリー";
-            cols["Amount"].HeaderText = "金額";
-            cols["Amount"].DefaultCellStyle.Format = "N0";
-            cols["Amount"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            cols["IsIncome"].HeaderText = "収入";
-            cols["Memo"].HeaderText = "メモ";
-            cols["Kind"].HeaderText = "収支";
-            cols["IsIncome"].Visible = false; // IsIncome列は非表示
-            cols["Shop"].HeaderText = "お店";
-        }
-
-        // 収入・支出・残高を計算して表示
-        private void UpdateSummary()
-        {
-            // 今月
-            // selectedRecords.Where(r => r.IsIncome)は「帳簿から収入の行だけ取り出す」、.Sum(r => r.Amount)はその金額を合計する
-            // r => ... は「1件ずつ r と呼んで、こう判定・計算する」という書き方(ラムダ式)
-            int monthIncome = selectedRecords.Where(r => r.IsIncome).Sum(r => r.Amount);
-            int monthExpense = selectedRecords.Where(r => !r.IsIncome).Sum(r => r.Amount);
-            int monthBalance = monthIncome - monthExpense;
-
-            summaryLabel.Text = $"今月　収入 {monthIncome:N0}円 支出 {monthExpense:N0}円 残高 {monthBalance:N0}円";
-
-            // 今年　帳簿(records)から、日付の年が見ている月(currentMonth)の年と同じものを拾う
-            //var monthRecords = records.Where(r => r.Date.Year == currentMonth.Year)
-            //int yearIncome = records.Where(r => r.Date.Year == currentMonth.Year).Where(r => r.IsIncome).Sum(r => r.Amount);
-            //int yearExpense = records.Where(r => r.Date.Year == currentMonth.Year).Where(r => !r.IsIncome).Sum(r => r.Amount);
-
-            // 上でもいいが、下のほうが短くて読みやすい
-            // まず、帳簿からその年の分だけを拾って箱に入れておく
-            var yearsRecords = records.Where(r => r.Date.Year == currentMonth.Year);
-            // その箱から、収入だけ・支出だけを拾って合計する
-            int yearIncome = yearsRecords.Where(r => r.IsIncome).Sum(r => r.Amount);
-            int yearExpense = yearsRecords.Where(r => !r.IsIncome).Sum(r => r.Amount);
-            int yearBalance = yearIncome - yearExpense;
-
-            yearSummaryLabel.Text = $"{currentMonth.Year}年　収入 {yearIncome:N0}円 支出 {yearExpense:N0}円 残高 {yearBalance:N0}円";
-
-            // 全期間
-            int totalIncome = records.Where(r => r.IsIncome).Sum(r => r.Amount);
-            int totalExpense = records.Where(r => !r.IsIncome).Sum(r => r.Amount);
-            int totalBalance = totalIncome - totalExpense;
-
-            totalSummaryLabel.Text = $"全期間　収入 {totalIncome:N0}円 支出 {totalExpense:N0}円 残高 {totalBalance:N0}円";
-
-
-        }
-
-        // 表示を「選んだ年月の分」に更新するメソッド
-        private void RefreshDisplay()
-        {
-            // 表示用の一覧をクリアする
-            selectedRecords.Clear();
-
-            // 帳簿から選んだ年月の分を拾ってくる
-            // 「r の日付の年 == 今見ている月の年 かつ r の日付の月 == 今見ている月の月」
-            var monthRecords = records.Where(r => r.Date.Year == currentMonth.Year && r.Date.Month == currentMonth.Month)
-            // 拾って来た中身を日付順に並び変える
-            // records.Where(条件).OrderBy(何の順番か)
-            .OrderBy(r => r.Date);
-            // 表示用の一覧に入れなおす
-            foreach (var item in monthRecords)
-            {
-                selectedRecords.Add(item);
-            }
-        }
-
-        #endregion
-
-        #region 保存・読み込み
-
-        // 読み込み用のメソッド
-        private void LoadRecords()
-        {
-            //  読み込むファイルのパスにファイルがあるかをチェックする
-            if (!File.Exists(RecordsFileName))
-            {
-                //  もしファイルがなければ処理を終了する
-                return;
-            }
-
-            try
-            {
-                // エラーが起きるかもしれない処理
-                //  ファイルがあれば、ファイルの中身を読みこむ
-                string jsonString = File.ReadAllText(RecordsFileName);
-                //  Recordの一覧に戻す
-                var loadedRecords = JsonSerializer.Deserialize<List<Record>>(jsonString);
-
-                //　1件ずつ帳簿に入れる nullだったら処理を終了する
-                if (loadedRecords == null)
-                {
-                    return;
-                }
-
-                foreach (var record in loadedRecords)
-                {
-                    records.Add(record);
-                }
-            }
-            catch (JsonException)// 今回exは使わない。表示してもお母さんはわからないから。
-            {
-                // エラーが起きたときにやること
-                // 壊れたファイルを別の名前に変えて避難させる
-                File.Move(RecordsFileName, BrokenRecordsFileName,true);
-                /*
-                 * File.Move は何も返さないメソッドなので、string jsonString = の部分はいりません。
-                 * SaveRecords() を呼ぶときのように、1行の命令として書きます。
-                 * File.Move の3つ目は「移動先に同じ名前のファイルがあったら、上書きしていいか」を true / false で答える欄です。
-                 */
-
-                // メッセージを出す
-                MessageBox.Show("家計簿データが読み込めませんでした。征弘に連絡してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-        }
-
-        // 保存用のメソッド
-        private void SaveRecords()
-        {
-            // 帳簿全体を文字に変換する
-            string jsonString = JsonSerializer.Serialize(records);
-            // 文字をファイルに書き込む
-            File.WriteAllText(RecordsFileName, jsonString);
-        }
-
-        #endregion
-
-        #region 
-        #endregion
 
         // 日づけを選択した時の処理
         private void monthPicker_ValueChanged(object sender, EventArgs e)
@@ -394,9 +258,8 @@ namespace KakeiboApp
             //Memo = memoTextBox.Text
             memoTextBox.Text = selectedRecord.Memo;
 
-            addButton.Enabled = false;
-            updateButton.Enabled = true;
-            cancelButton.Enabled = true;
+            // 編集モードに入る
+            SetEditMode();
 
             this.guideLabel.Text = "編集中だよ。直したら『更新』、やめるときは『入力をやめる』を押してね";
 
@@ -461,10 +324,7 @@ namespace KakeiboApp
             monthPicker.Value = selectedRecord.Date;
 
             // 入力欄をクリア
-            amountTextBox.Clear();
-            memoTextBox.Clear();
-            amountTextBox.Focus();
-            shopTextBox.Clear();
+            ClearInputs();
 
             // 更新したらすぐに保存する
             SaveRecords();
@@ -476,24 +336,13 @@ namespace KakeiboApp
 
             this.guideLabel.Text = "更新しました。";
 
-            addButton.Enabled = true;
-            updateButton.Enabled = false;
-            cancelButton.Enabled = false;
-
+            SetNormalMode();
         }
 
         private void cancelButton_Click(object sender, EventArgs e)
         {
             // 入力欄をクリア
-            amountTextBox.Clear();
-            memoTextBox.Clear();
-            amountTextBox.Focus();
-            shopTextBox.Clear();
-
-            // ボタンを元に戻す
-            addButton.Enabled = true;
-            updateButton.Enabled = false;
-            cancelButton.Enabled = false;
+            ClearInputs();
 
             // 日付を今日の日付に戻す
             dateTimePicker.Value = DateTime.Today;
@@ -505,6 +354,247 @@ namespace KakeiboApp
 
             // 案内ラベルに表示する
             this.guideLabel.Text = "編集モードを取り消したよ";
+
+            SetNormalMode();
         }
+
+        private void fixedCostComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // 選ばれている固定費を取り出す
+            FixedCost? selectedFixedCost = fixedCostComboBox.SelectedItem as FixedCost;
+            // 取り出せなければ(何も選ばれていなけれ)終わる
+            // nullチェックを入れる場合
+            if (selectedFixedCost == null)
+            {
+                return;
+            }
+            // 入力欄に入れる(名前→メモ、カテゴリー、金額、支払先→お店)
+            // レコードの中身を書き換える
+            //Category = categoryComboBox.Text,
+            categoryComboBox.Text = selectedFixedCost.Category;
+            //Amount = amount,
+            amountTextBox.Text = selectedFixedCost.Amount.ToString();
+            //Shop = shopTextBox.Text,
+            shopTextBox.Text = selectedFixedCost.Payee;
+            //Memo = memoTextBox.Text
+            memoTextBox.Text = selectedFixedCost.Name;
+
+            // カテゴリーが収入用なら収入、そうでなければ支出に切り替える ==で比べる
+            //if (selectedFixedCost.Category == "給料" || selectedFixedCost.Category = "年金" || selectedFixedCost.Category = "その他の収入")
+            if (IsIncomeCategory(selectedFixedCost.Category))
+            {
+                incomeRadioButton.Checked = true;
+            }
+            else
+            {
+                expenseRadioButton.Checked = true;
+            }
+        }
+
+        private void categoryComboBox_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // なにも選ばれていないとき
+            if (categoryComboBox.SelectedIndex < 0)
+            {
+                return;
+            }
+            // カテゴリーが収入用なら収入、そうでなければ支出に切り替える
+            if (IsIncomeCategory(categoryComboBox.Text))
+            {
+                incomeRadioButton.Checked = true;
+            }
+            else
+            {
+                expenseRadioButton.Checked = true;
+            }
+        }
+        #endregion
+
+        #region 画面表示
+
+        // 列の見出しや表示形式を整える
+        private void SetupColumns()
+        {
+            var cols = recordsDataGridView.Columns;
+            cols["Date"].HeaderText = "日付";
+            cols["Date"].DefaultCellStyle.Format = "yyyy/MM/dd";
+            cols["Category"].HeaderText = "カテゴリー";
+            cols["Amount"].HeaderText = "金額";
+            cols["Amount"].DefaultCellStyle.Format = "N0";
+            cols["Amount"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            cols["IsIncome"].HeaderText = "収入";
+            cols["Memo"].HeaderText = "メモ";
+            cols["Kind"].HeaderText = "収支";
+            cols["IsIncome"].Visible = false; // IsIncome列は非表示
+            cols["Shop"].HeaderText = "お店";
+        }
+
+        // 収入・支出・残高を計算して表示
+        private void UpdateSummary()
+        {
+            // 今月
+            // selectedRecords.Where(r => r.IsIncome)は「帳簿から収入の行だけ取り出す」、.Sum(r => r.Amount)はその金額を合計する
+            // r => ... は「1件ずつ r と呼んで、こう判定・計算する」という書き方(ラムダ式)
+            int monthIncome = selectedRecords.Where(r => r.IsIncome).Sum(r => r.Amount);
+            int monthExpense = selectedRecords.Where(r => !r.IsIncome).Sum(r => r.Amount);
+            int monthBalance = monthIncome - monthExpense;
+
+            summaryLabel.Text = $"今月　収入 {monthIncome:N0}円 支出 {monthExpense:N0}円 残高 {monthBalance:N0}円";
+
+            // 今年　帳簿(records)から、日付の年が見ている月(currentMonth)の年と同じものを拾う
+            //var monthRecords = records.Where(r => r.Date.Year == currentMonth.Year)
+            //int yearIncome = records.Where(r => r.Date.Year == currentMonth.Year).Where(r => r.IsIncome).Sum(r => r.Amount);
+            //int yearExpense = records.Where(r => r.Date.Year == currentMonth.Year).Where(r => !r.IsIncome).Sum(r => r.Amount);
+
+            // 上でもいいが、下のほうが短くて読みやすい
+            // まず、帳簿からその年の分だけを拾って箱に入れておく
+            var yearsRecords = records.Where(r => r.Date.Year == currentMonth.Year);
+            // その箱から、収入だけ・支出だけを拾って合計する
+            int yearIncome = yearsRecords.Where(r => r.IsIncome).Sum(r => r.Amount);
+            int yearExpense = yearsRecords.Where(r => !r.IsIncome).Sum(r => r.Amount);
+            int yearBalance = yearIncome - yearExpense;
+
+            yearSummaryLabel.Text = $"{currentMonth.Year}年　収入 {yearIncome:N0}円 支出 {yearExpense:N0}円 残高 {yearBalance:N0}円";
+
+            // 全期間
+            int totalIncome = records.Where(r => r.IsIncome).Sum(r => r.Amount);
+            int totalExpense = records.Where(r => !r.IsIncome).Sum(r => r.Amount);
+            int totalBalance = totalIncome - totalExpense;
+
+            totalSummaryLabel.Text = $"全期間　収入 {totalIncome:N0}円 支出 {totalExpense:N0}円 残高 {totalBalance:N0}円";
+        }
+
+        // 表示を「選んだ年月の分」に更新するメソッド
+        private void RefreshDisplay()
+        {
+            // 表示用の一覧をクリアする
+            selectedRecords.Clear();
+
+            // 帳簿から選んだ年月の分を拾ってくる
+            // 「r の日付の年 == 今見ている月の年 かつ r の日付の月 == 今見ている月の月」
+            var monthRecords = records.Where(r => r.Date.Year == currentMonth.Year && r.Date.Month == currentMonth.Month)
+            // 拾って来た中身を日付順に並び変える
+            // records.Where(条件).OrderBy(何の順番か)
+            .OrderBy(r => r.Date);
+            // 表示用の一覧に入れなおす
+            foreach (var item in monthRecords)
+            {
+                selectedRecords.Add(item);
+            }
+        }
+
+        // ボタンをふだんの状態(追加できる・更新とやめるは使えない)に戻す
+        private void SetNormalMode()
+        {
+            addButton.Enabled = true;
+            updateButton.Enabled = false;
+            cancelButton.Enabled = false;
+        }
+
+        // 編集モードに入る
+        private void SetEditMode()
+        {
+            addButton.Enabled = false;
+            updateButton.Enabled = true;
+            cancelButton.Enabled = true;
+        }
+
+        // 入力欄をクリアにする共通処理 カーソルも金額のテキストボックスに移す
+        private void ClearInputs()
+        {
+            // 入力欄をクリア
+            amountTextBox.Clear();
+            memoTextBox.Clear();
+            amountTextBox.Focus();
+            shopTextBox.Clear();
+        }
+
+        // 収入用のカテゴリーかどうかを調べる(収入用なら true)
+        private bool IsIncomeCategory(string category)
+        {
+            return category == "給料" || category == "年金" || category == "その他の収入";
+        }
+
+        #endregion
+
+        #region 保存・読み込み
+
+        // 読み込み用のメソッド
+        private void LoadRecords()
+        {
+            //  読み込むファイルのパスにファイルがあるかをチェックする
+            if (!File.Exists(RecordsFileName))
+            {
+                //  もしファイルがなければ処理を終了する
+                return;
+            }
+
+            try
+            {
+                // エラーが起きるかもしれない処理
+                //  ファイルがあれば、ファイルの中身を読みこむ
+                string jsonString = File.ReadAllText(RecordsFileName);
+                //  Recordの一覧に戻す
+                var loadedRecords = JsonSerializer.Deserialize<List<Record>>(jsonString);
+
+                //　1件ずつ帳簿に入れる nullだったら処理を終了する
+                if (loadedRecords == null)
+                {
+                    return;
+                }
+
+                foreach (var record in loadedRecords)
+                {
+                    records.Add(record);
+                }
+            }
+            catch (JsonException)// 今回exは使わない。表示してもお母さんはわからないから。
+            {
+                // エラーが起きたときにやること
+                // 壊れたファイルを別の名前に変えて避難させる
+                File.Move(RecordsFileName, BrokenRecordsFileName, true);
+                /*
+                 * File.Move は何も返さないメソッドなので、string jsonString = の部分はいりません。
+                 * SaveRecords() を呼ぶときのように、1行の命令として書きます。
+                 * File.Move の3つ目は「移動先に同じ名前のファイルがあったら、上書きしていいか」を true / false で答える欄です。
+                 */
+
+                // メッセージを出す
+                MessageBox.Show("家計簿データが読み込めませんでした。征弘に連絡してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+        }
+
+        // 固定費の読み込み
+        private void FixedCostRead()
+        {
+            // 固定費の箱(fixedCosts)を空にする
+            fixedCosts.Clear();
+            // 係に読み込んでもらい、返ってきた一覧を受け取る
+            var loadedFixedCosts = FixedCostStorage.Load();
+            // その一覧から1件ずつ取り出して、画面の箱(fixedCosts)に入れる
+            foreach (var fixedCost in loadedFixedCosts)
+            {
+                fixedCosts.Add(fixedCost);
+            }
+
+            // 固定費をクリアする
+            fixedCostComboBox.SelectedIndex = -1;
+        }
+
+        // 保存用のメソッド
+        private void SaveRecords()
+        {
+            // 帳簿全体を文字に変換する
+            string jsonString = JsonSerializer.Serialize(records);
+            // 文字をファイルに書き込む
+            File.WriteAllText(RecordsFileName, jsonString);
+        }
+
+
+        #endregion
+
+        
     }
 }

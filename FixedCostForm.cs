@@ -8,9 +8,23 @@ using System.Windows.Forms;
 
 namespace KakeiboApp
 {
+    /*
+     * この画面は何をする画面：
+     * 固定費を入力・表示・登録・削除する画面
+     * 
+     * 誰が開く？
+     * メイン画面のボタンと、メニューの設定から開く
+     */
     public partial class FixedCostForm : Form
     {
         #region フィールド
+        /*
+         * なぜListではなくBindingListを使っている？
+         * メイン画面と同じく、普通のListだと、データを追加しても一覧が更新されないので、BindingListを使って画面に通知を出せるようにしている
+         * 
+         * MainForm の records と、ここの fixedCosts はどう違う?
+         * MainForm の recordsは「家計簿の1件」、ここの fixedCostsは「固定費の1件」 。固定費は月で絞り込む必要はないので、1個でよい。
+         */
         // 固定費の一覧の箱(フィールド)
         // Recordは家計簿の1件なのでFixedCost(固定費の1件)にする。
         private readonly BindingList<FixedCost> fixedCosts = new BindingList<FixedCost>();
@@ -18,6 +32,10 @@ namespace KakeiboApp
         #endregion
 
         #region コンストラクタ
+        // 中でやっている3つのことは何?それぞれなぜ必要?
+        // 固定費の画面にデータを表示させる。固定費のデータを表示させるために必要
+        // 列名を英語から日本語に変換している。使用者が見やすいようにするため。
+        // 保存してあるデータをJSONファイルから読み込んでいる。記録したデータを読み込むのに必要
         public FixedCostForm()
         {
             InitializeComponent();
@@ -29,11 +47,19 @@ namespace KakeiboApp
             SetupColumns();
 
             // JSONファイルからデータを読み込む
-            LoadedFixedCosts();
+            LoadFixedCosts();
         }
         #endregion
 
         #region イベントハンドラ
+
+        /*
+         * 名前のチェックで、== "" ではなく IsNullOrWhiteSpace を使っているのはなぜ?
+         * nullもしくはスペースで登録ができないようにするために必要。== ""だとスペースは通ってしまう
+         * 
+         * チェックが3つあるけど、どれか1つでも引っかかったらどうなる?
+         * メッセージが表示されて追加ができないようになっている
+         */
         // 追加ボタン
         private void fixedAddButton_Click(object sender, EventArgs e)
         {
@@ -57,7 +83,7 @@ namespace KakeiboApp
                 return;
             }
 
-            // FixedCosを作って一覧に追加
+            // FixedCostを作って一覧に追加
             var fixedCost = new FixedCost
             {
                 Name = fixedNameTextBox.Text,
@@ -76,11 +102,23 @@ namespace KakeiboApp
             this.guideLabel.Text = "追加しました。";
         }
 
+        // Close() したあと、MainForm 側ではどの行から処理が続く?
+        // FixedCostRead();から処理が続く。固定費を追加・削除するとファイルと固定費の画面は変わるが、メイン画面は古いままになっている。
+        // なので閉じた後にFixedCostRead();からファイルを読み直してメイン画面を最新にしている
         private void closeButton_Click(object sender, EventArgs e)
         {
             this.Close();
         }
 
+        /*
+         * null チェックが2回あるけど、それぞれ何を確認している?
+         * 1回目は何か行が選ばれているか(CurrentRow が null なら、何も選ばれていない)を確認している。2回目は変換に失敗してnullになっていないかを確認している
+         * 
+         * as FixedCost と FixedCost? の ? は何のため?
+         * as FixedCostは変換に失敗するとnullを返す、
+         * 普通のFixedCostにnullは入らないので?をつけてnullが入るかもしれないにしている
+         * 
+         */
         private void fixedDeleteButton_Click(object sender, EventArgs e)
         {
             // 削除する項目のチェック
@@ -103,17 +141,16 @@ namespace KakeiboApp
             // 項目が選択されている状態で削除ボタンを押したら、選択されている項目を固定費の一覧から削除する
             // ステップ1 どこから取り出すか 「グリッドの→今選ばれている行の→映しているデータ」を.でたどる
             // 上記が「選ばれた行のデータ」
-            // ステップ2 型を変換する ①はobject型(中身がわからない箱)として扱われる そのままだと固定費から削除できないので、中身はFixedCostだと教える。それがas FixedCost FixedCost?は受け取る変数名をそろえるため
             FixedCost? selectedFixedCost = fixedCostsDataGridView.CurrentRow.DataBoundItem as FixedCost;
 
-            // nullチェックを入れる場合
+            // 変換に失敗してnullになっていないかを確認
             if (selectedFixedCost == null)
             {
                 MessageBox.Show("削除する項目を選択してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // ステップ3 固定費の一覧から削除する
+            // ステップ2 固定費の一覧から削除する
             // .Deleteかと思ってたけど違った
             // なぜRemoveを使うのか？ 「この物を固定費の一覧から取り除く」という命令。Removeは取り除く対象を指定する。Deleteはメソッド自体が存在しない。
             fixedCosts.Remove(selectedFixedCost);
@@ -138,8 +175,10 @@ namespace KakeiboApp
             cols["Memo"].HeaderText = "メモ";
         }
 
-        
 
+        // ComboBox だけ Clear() ではなく SelectedIndex = -1 なのはなぜ?
+        // ComboBoxは選択なので、何も選択していない状態にするため
+        //
         // 入力欄をクリアにする共通処理 カーソルも名前のテキストボックスに移す
         private void ClearInputs()
         {
@@ -154,7 +193,11 @@ namespace KakeiboApp
         #endregion
 
         #region 保存・読み込み
-        private void LoadedFixedCosts()
+        // 前より短くなったのはなぜ?中身の処理はどこへ行った?
+        // FixedCostStorageのList<FixedCost> Load()とSave係りのほうにまとめたから。
+        // 同じ処理を2か所に書かなくて済む(FixedCostForm と MainForm の両方が係に頼むだけ)
+        // 直すときは係の1か所だけで済む(ファイル名や保存場所を変えるときに、直し忘れが起きない)
+        private void LoadFixedCosts()
         {
             // 係に読み込んでもらい、返ってきた一覧を受け取る
             var loadedFixedCosts = FixedCostStorage.Load();

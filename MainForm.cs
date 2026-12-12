@@ -3,12 +3,33 @@ using System.Text.Json;
 
 namespace KakeiboApp
 {
+    // この画面は何する画面?
+    // 家計簿の記録をする画面。固定費はこちらの画面で家計簿に記録される。
     public partial class MainForm : Form
     {
+        /* records と selectedRecords の2つの箱は、それぞれ何を入れている?なぜ2つ必要?
+         * recordsは収支のデータの一覧、selectedRecordsは選んだ年月の分を入れておく一覧
+         * 
+         * recordsは画面に通知を出さないのでList
+         * 
+         * RecordsFileName に const が付いているのはなぜ?
+         * 収支データの一覧のファイル名で、名前が変わるわけではないので定数にしているため
+         * 
+         * currentMonth は、なぜ今日の日付そのままではなく「その月の1日」にしている?
+         * RefreshDisplay は currentMonth の年と月、UpdateSummary は年だけを見ている
+         * 日はどこでも使っていない
+         * この変数は「12月8日」という日付ではなく「2026年12月」という月を表したい
+         * だから日を1日にそろえて、「これは月を表す値だよ」とわかるようにしている
+         * 
+         * MainForm にも fixedCosts があるけど、FixedCostForm の fixedCosts と同じもの?別のもの?
+         * 固定費の画面で箱に追加しても、メイン画面の箱には入らない
+         * 2つの箱をそろえるために、同じファイルから読み直している(FixedCostRead)
+         * FixedCostRead();から処理が続く。固定費を追加・削除するとファイルと固定費の画面は変わるが、メイン画面は古いままになっている。
+         * なので閉じた後にFixedCostRead();からファイルを読み直してメイン画面を最新にしている
+         */
         #region フィールド
-        // 収支のデータの一覧(追加すると画面にも反映される)
-        // 普通のListだと、データを追加しても一覧が更新されないので、BindingListを使って画面に通知を出せるようにしている
-        private readonly BindingList<Record> records = new BindingList<Record>();
+        // recordsは画面に通知を出さないのでListに変更
+        private readonly List<Record> records = new List<Record>();
 
         // 収支のデータの一覧のファイル名を入れておく定数(constなので)
         private const string RecordsFileName = "kakeiborecords.json";
@@ -17,7 +38,8 @@ namespace KakeiboApp
         // 表示用の一覧：選んだ年月の分だけを入れておく箱。画面はこっちを映す
         private readonly BindingList<Record> selectedRecords = new BindingList<Record>();
 
-        // 今月の1日を基準にする　＜＞ボタンで切り替える時の基準になる値 ここはむずかしかった
+        // この変数は「12月8日」という日付ではなく「2026年12月」という月を表したい
+        // だから日を1日にそろえて、「これは月を表す値だよ」とわかるようにしている
         private DateTime currentMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
         // 固定費の一覧を持つ箱を作成する
@@ -25,6 +47,16 @@ namespace KakeiboApp
 
         #endregion
 
+        /*
+         * 中でやっていることを順番に書くと?
+         * 画面に帳簿を映す→カラム名を日本語にする→JSONファイルからデータを読み込む→選んだ年月の分に画面を更新する→読み込んだデータで合計を表示する→固定費の呼び込みを行う→案内を書き換える
+         * 
+         * fixedCostComboBox.DisplayMember = "Name" がないと、ComboBox には何が表示される?
+         * fixedCostの変数名が表示される？(試してみたらkakeiboApp.fixedCostと表示された)
+         * 
+         * LoadRecords() より先に RefreshDisplay() を呼んだらどうなる?(順番の意味)
+         * 起動したときは一覧に何も表示されていない。追加後に表示される
+         */
         #region コンストラクタ
         // アプリ起動時に1回だけ動く準備の場所
         public MainForm()
@@ -53,6 +85,29 @@ namespace KakeiboApp
         }
         #endregion
 
+        /*
+         * 追加ボタン:追加したあと monthPicker.Value = record.Date; をしているのはなぜ?
+         * 追加したデータに登録されている月に表示を変えるため。これがあることによって過去月にデータを登録しても登録されたことが一目でわかる
+         * 
+         * 追加ボタン:最後に呼んでいるメソッドがいくつかあるけど、それぞれ何のため?
+         * 入力欄をクリアは次に同じデータを追加しないようにするため。追加されたことが視覚的にもわかりやすくするため
+         * 追加したらすぐに保存するは、保存のタイミングを決めたため。保存ボタンを押すより楽になるから
+         * 表示を選んだ年月にするは追加されたものがすぐ確認できるようにするため
+         * 収支の合計を計算しなおすは追加されたものがあるので、収支をすぐわかるようにするため
+         * 
+         * 削除ボタン:FixedCostForm の削除ボタンと比べて、同じところと違うところは?
+         * チェック→確認→削除するの流れは一緒。表示する月の切り替え、収支の合計の表示切り替え　これは固定費では不要なので固定費にはない
+         * 
+         * ◀▶ボタン:AddMonths(-1) のあと、なぜ自分で RefreshDisplay() を呼ばなくても表示が変わる?
+         * monthPicker_ValueChanged(object sender, EventArgs e)で呼んでいるから。
+         * 
+         * monthPicker.Value が変わると、何が起きてmonthPicker_ValueChanged が呼ばれるのか
+         * ◀▶ボタンがクリックされprevMonthButton_Click が呼ばれる
+         * その中で monthPicker.Value を1か月前に書き換える
+         * monthPicker が「値が変わった!」と気づく
+         * monthPicker が monthPicker_ValueChanged を自動で呼ぶ
+         * その中で currentMonth を更新して、RefreshDisplay と UpdateSummary を呼ぶ
+         */
         #region イベントハンドラ
         private void fixedCostToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -118,12 +173,6 @@ namespace KakeiboApp
                 return;
             }
 
-            // 下は自分が最初に書いたやつ。Selectedがいらない
-            //if (recordsDataGridView.CurrentRow.Selected == null)
-            //{
-            //    MessageBox.Show("削除する項目を選択してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            //    return;
-            //}
 
             // 本当に削除するのか確認する
             DialogResult result = MessageBox.Show("本当に削除しますか？", "確認", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
@@ -133,29 +182,25 @@ namespace KakeiboApp
                 return;
             }
 
-            // 下は自分が最初に書いたやつ。ifが先に来ていて、メッセージを出すのが後になっている。
-            // もし帳票が選択されていて、削除ボタンが押されていたら～みたいに考えていたが、そもそも削除ボタン押したときの処理である
-            //if (recordsDataGridView.SelectedRows(DialogResult.Yes || DialogResult.No))
-            //    MessageBox.Show("本当に削除しますか？", "警告", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
             // 項目が選択されている状態で削除ボタンを押したら、選択されている項目を帳簿から削除する
             // ステップ1 どこから取り出すか 「グリッドの→今選ばれている行の→映しているデータ」を.でたどる
             // 上記が「選ばれた行のデータ」
-            // ステップ2 型を変換する ①はobject型(中身がわからない箱)として扱われる そのままだと帳簿(BindingList<Record>)から削除できないので、中身はRecordだと教える。それがas Record
+            // ステップ2 型を変換する ①はobject型(中身がわからない箱)として扱われる そのままだと帳簿(List<Record>)から削除できないので、中身はRecordだと教える。それがas Record
             Record? selectedRecord = recordsDataGridView.CurrentRow.DataBoundItem as Record;
-            // nullチェックを入れる場合
-            //if(selectedRecord == null)
-            //{
-            //    MessageBox.Show("削除する項目を選択してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            //    return;
-            //}
+
+            // 変換に失敗してnullになっていないかを確認
+            if (selectedRecord == null)
+            {
+                MessageBox.Show("削除する項目を選択してください", "警告", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             // ステップ3 帳簿から削除する
             // .Deleteかと思ってたけど違った
             // なぜRemoveを使うのか？ 「この物を帳簿から取り除く」という命令。Removeは取り除く対象を指定する。Deleteはメソッド自体が存在しない。
             records.Remove(selectedRecord);
 
-            // 追加したらすぐに保存する
+            // 削除したらすぐに保存する
             SaveRecords();
 
             // 表示を「選んだ年月の分」に更新するメソッド
@@ -236,7 +281,7 @@ namespace KakeiboApp
 
             // 選択した行の値が各入力欄に表示される
             Record? selectedRecord = recordsDataGridView.CurrentRow.DataBoundItem as Record;
-            // nullチェックを入れる場合
+            // 変換に失敗してnullになっていないかを確認
             if (selectedRecord == null)
             {
                 return;
@@ -363,7 +408,7 @@ namespace KakeiboApp
             // 選ばれている固定費を取り出す
             FixedCost? selectedFixedCost = fixedCostComboBox.SelectedItem as FixedCost;
             // 取り出せなければ(何も選ばれていなけれ)終わる
-            // nullチェックを入れる場合
+            // 変換に失敗してnullになっていないかを確認
             if (selectedFixedCost == null)
             {
                 return;
@@ -411,7 +456,16 @@ namespace KakeiboApp
         #endregion
 
         #region 画面表示
-
+        /* 列の名前("Date" や "Amount")は、どこから来ている?(ヒント:Record.cs)
+         * Records.csで定義したクラスから
+         * 
+         * IsIncome の列を非表示にしているのはなぜ?代わりに何の列を見せている?
+         * 収入の列にチェックボックスで表示されてしまうから。代わりに収支の種類で見せている。
+         * 
+         * この中に Kind があるのに、Record.cs の Kind には { get; set; } がない。それでも列として表示されるのはなぜ?
+         * Recordsで式を定義し、代わりに答えているから
+         * 
+         */
         // 列の見出しや表示形式を整える
         private void SetupColumns()
         {
@@ -429,6 +483,12 @@ namespace KakeiboApp
             cols["Shop"].HeaderText = "お店";
         }
 
+        /* 今月・今年・全期間は、それぞれどの箱から計算している?なぜその箱?
+         * 今月はselectedRecords,今年と全期間はrecords(今年の帳簿から)。
+         * 
+         * 週末に表示切り替えを作ると、今月の集計で困ることがある(以前話した「落とし穴A」)。何が起きる?
+         * 支出しか表示されなくなり、収入がないのでマイナスになる
+         */
         // 収入・支出・残高を計算して表示
         private void UpdateSummary()
         {
@@ -464,6 +524,15 @@ namespace KakeiboApp
             totalSummaryLabel.Text = $"全期間　収入 {totalIncome:N0}円 支出 {totalExpense:N0}円 残高 {totalBalance:N0}円";
         }
 
+        /* 最初に selectedRecords.Clear() をしないと、どうなる?
+         * それまで表示していた月が表示されたまま、その下にどんどん足されていく
+         * 
+         * Where と OrderBy は、それぞれ何をしている?
+         * Whereは条件を拾う。OrderByはどの順番に並び替えるか決める
+         * 
+         * 週末に「収入が上 → 食費 → 生活用品費…」の並び順を作るとしたら、どこを変えることになりそう?
+         * .OrderBy(r => r.Date);の部分
+         */
         // 表示を「選んだ年月の分」に更新するメソッド
         private void RefreshDisplay()
         {
@@ -483,6 +552,9 @@ namespace KakeiboApp
             }
         }
 
+        /* 2つに分けてメソッドにしたのはなぜ?(呼んでいる場所がいくつあるか数えてみてください)
+         * 呼んでいる場所は3か所。編集時に誤って追加しないようにするため
+         */
         // ボタンをふだんの状態(追加できる・更新とやめるは使えない)に戻す
         private void SetNormalMode()
         {
@@ -499,6 +571,13 @@ namespace KakeiboApp
             cancelButton.Enabled = true;
         }
 
+        /* 日付とカテゴリーはクリアしていない。なぜ?
+         * 同じ日に同じカテゴリーを入れる可能性があるから。違うカテゴリーの場合はカテゴリーを変えるだけで済む
+         * 
+         * 最後にカーソルを金額の欄に移しているのはなぜ?
+         * すぐに金額を入れられるように
+         * 
+         */
         // 入力欄をクリアにする共通処理 カーソルも金額のテキストボックスに移す
         private void ClearInputs()
         {
@@ -509,6 +588,12 @@ namespace KakeiboApp
             shopTextBox.Clear();
         }
 
+        /* 戻り値が bool なのはなぜ?
+         * 判定をしているから
+         * 
+         * このメソッドを作る前は、同じ判定をどこに書いていた?まとめて何がうれしい?
+         * 2か所？
+         */
         // 収入用のカテゴリーかどうかを調べる(収入用なら true)
         private bool IsIncomeCategory(string category)
         {
@@ -519,6 +604,9 @@ namespace KakeiboApp
 
         #region 保存・読み込み
 
+        /* LoadRecords:壊れたファイルを消さずに、名前を変えて残しているのはなぜ?
+         * 記録されてるデータを残すため。
+         */
         // 読み込み用のメソッド
         private void LoadRecords()
         {
@@ -566,6 +654,9 @@ namespace KakeiboApp
 
         }
 
+        /* FixedCostRead:最初に Clear() しないと、固定費の画面を開いて閉じるたびにどうなる?
+         * それまで表示していた固定費が表示されたまま、その下にどんどん足されていく
+         */
         // 固定費の読み込み
         private void FixedCostRead()
         {
@@ -583,6 +674,9 @@ namespace KakeiboApp
             fixedCostComboBox.SelectedIndex = -1;
         }
 
+        /* SaveRecords:records と selectedRecords、保存しているのはどっち?なぜそっち?
+         * records。帳簿全体を記録するため。selectedRecordsは選択されている年月のものを表示する用だから。
+         */
         // 保存用のメソッド
         private void SaveRecords()
         {

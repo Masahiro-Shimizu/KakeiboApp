@@ -40,6 +40,9 @@ namespace KakeiboApp
         {
             InitializeComponent();
 
+            // カテゴリーをCategories.csから入れる
+            fixedCategoryComboBox.Items.AddRange(Categories.AllCategories);
+
             // この画面はこの固定費を映してね とつなぐ
             fixedCostsDataGridView.DataSource = fixedCosts;
 

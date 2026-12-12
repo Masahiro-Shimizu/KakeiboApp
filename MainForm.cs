@@ -62,6 +62,9 @@ namespace KakeiboApp
         public MainForm()
         {
             InitializeComponent();
+
+            // カテゴリーをCategories.csから入れる
+            categoryComboBox.Items.AddRange(Categories.AllCategories);
             // この画面はこの帳簿を映してね とつなぐ
             recordsDataGridView.DataSource = selectedRecords;
             fixedCostComboBox.DataSource = fixedCosts;
@@ -595,9 +598,12 @@ namespace KakeiboApp
          * 2か所？
          */
         // 収入用のカテゴリーかどうかを調べる(収入用なら true)
+        // Categories.cs に任せる形にします。
+        //中の return の行を、Categories.IsIncome(category) の結果を返す1行に変える
+        //メソッド自体は消さずに残します。呼んでいる2か所(固定費の ComboBox とカテゴリーの ComboBox)を直さなくて済むからです
         private bool IsIncomeCategory(string category)
         {
-            return category == "給料" || category == "年金" || category == "その他の収入";
+            return Categories.IsIncome(category);
         }
 
         #endregion

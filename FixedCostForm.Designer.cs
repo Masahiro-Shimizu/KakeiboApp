@@ -55,9 +55,10 @@
             guideLabel.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             guideLabel.BackColor = Color.Aquamarine;
             guideLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            guideLabel.Location = new Point(-16, -4);
+            guideLabel.Location = new Point(-9, -2);
+            guideLabel.Margin = new Padding(2, 0, 2, 0);
             guideLabel.Name = "guideLabel";
-            guideLabel.Size = new Size(2567, 106);
+            guideLabel.Size = new Size(1382, 50);
             guideLabel.TabIndex = 24;
             guideLabel.Text = "よく払うもの(家賃・新聞代など)を登録してね。登録したものは、家計簿の画面で選べるようになるよ";
             guideLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -82,21 +83,23 @@
             fixedTableLayoutPanel.Controls.Add(fixedNameTextBox, 0, 1);
             fixedTableLayoutPanel.Controls.Add(fixedCategoryComboBox, 1, 1);
             fixedTableLayoutPanel.Controls.Add(fixedNameLabel, 0, 0);
-            fixedTableLayoutPanel.Location = new Point(12, 105);
+            fixedTableLayoutPanel.Location = new Point(6, 49);
+            fixedTableLayoutPanel.Margin = new Padding(2, 1, 2, 1);
             fixedTableLayoutPanel.Name = "fixedTableLayoutPanel";
             fixedTableLayoutPanel.RowCount = 2;
             fixedTableLayoutPanel.RowStyles.Add(new RowStyle());
             fixedTableLayoutPanel.RowStyles.Add(new RowStyle());
-            fixedTableLayoutPanel.Size = new Size(2417, 176);
+            fixedTableLayoutPanel.Size = new Size(1301, 82);
             fixedTableLayoutPanel.TabIndex = 25;
             // 
             // fixedCategoryLabel
             // 
             fixedCategoryLabel.AutoSize = true;
             fixedCategoryLabel.Font = new Font("Yu Gothic UI", 19.875F);
-            fixedCategoryLabel.Location = new Point(486, 0);
+            fixedCategoryLabel.Location = new Point(262, 0);
+            fixedCategoryLabel.Margin = new Padding(2, 0, 2, 0);
             fixedCategoryLabel.Name = "fixedCategoryLabel";
-            fixedCategoryLabel.Size = new Size(218, 71);
+            fixedCategoryLabel.Size = new Size(112, 37);
             fixedCategoryLabel.TabIndex = 35;
             fixedCategoryLabel.Text = "カテゴリー";
             // 
@@ -104,9 +107,10 @@
             // 
             fixedMemoLabel.AutoSize = true;
             fixedMemoLabel.Font = new Font("Yu Gothic UI", 19.875F);
-            fixedMemoLabel.Location = new Point(1935, 0);
+            fixedMemoLabel.Location = new Point(1042, 0);
+            fixedMemoLabel.Margin = new Padding(2, 0, 2, 0);
             fixedMemoLabel.Name = "fixedMemoLabel";
-            fixedMemoLabel.Size = new Size(106, 71);
+            fixedMemoLabel.Size = new Size(56, 37);
             fixedMemoLabel.TabIndex = 34;
             fixedMemoLabel.Text = "メモ";
             // 
@@ -114,18 +118,20 @@
             // 
             payeeTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             payeeTextBox.Font = new Font("Yu Gothic UI", 18F);
-            payeeTextBox.Location = new Point(1452, 88);
+            payeeTextBox.Location = new Point(782, 40);
+            payeeTextBox.Margin = new Padding(2, 1, 2, 1);
             payeeTextBox.Name = "payeeTextBox";
-            payeeTextBox.Size = new Size(477, 71);
+            payeeTextBox.Size = new Size(256, 39);
             payeeTextBox.TabIndex = 33;
             // 
             // payeeLabel
             // 
             payeeLabel.AutoSize = true;
             payeeLabel.Font = new Font("Yu Gothic UI", 19.875F);
-            payeeLabel.Location = new Point(1452, 0);
+            payeeLabel.Location = new Point(782, 0);
+            payeeLabel.Margin = new Padding(2, 0, 2, 0);
             payeeLabel.Name = "payeeLabel";
-            payeeLabel.Size = new Size(189, 71);
+            payeeLabel.Size = new Size(98, 37);
             payeeLabel.TabIndex = 32;
             payeeLabel.Text = "支払先";
             // 
@@ -133,9 +139,10 @@
             // 
             fixedAmountLabel.AutoSize = true;
             fixedAmountLabel.Font = new Font("Yu Gothic UI", 19.875F);
-            fixedAmountLabel.Location = new Point(969, 0);
+            fixedAmountLabel.Location = new Point(522, 0);
+            fixedAmountLabel.Margin = new Padding(2, 0, 2, 0);
             fixedAmountLabel.Name = "fixedAmountLabel";
-            fixedAmountLabel.Size = new Size(136, 71);
+            fixedAmountLabel.Size = new Size(71, 37);
             fixedAmountLabel.TabIndex = 31;
             fixedAmountLabel.Text = "金額";
             // 
@@ -143,27 +150,30 @@
             // 
             fixedMemoTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             fixedMemoTextBox.Font = new Font("Yu Gothic UI", 18F);
-            fixedMemoTextBox.Location = new Point(1935, 88);
+            fixedMemoTextBox.Location = new Point(1042, 40);
+            fixedMemoTextBox.Margin = new Padding(2, 1, 2, 1);
             fixedMemoTextBox.Name = "fixedMemoTextBox";
-            fixedMemoTextBox.Size = new Size(479, 71);
+            fixedMemoTextBox.Size = new Size(257, 39);
             fixedMemoTextBox.TabIndex = 30;
             // 
             // fixedAmountTextBox
             // 
             fixedAmountTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             fixedAmountTextBox.Font = new Font("Yu Gothic UI", 18F);
-            fixedAmountTextBox.Location = new Point(969, 88);
+            fixedAmountTextBox.Location = new Point(522, 40);
+            fixedAmountTextBox.Margin = new Padding(2, 1, 2, 1);
             fixedAmountTextBox.Name = "fixedAmountTextBox";
-            fixedAmountTextBox.Size = new Size(477, 71);
+            fixedAmountTextBox.Size = new Size(256, 39);
             fixedAmountTextBox.TabIndex = 28;
             // 
             // fixedNameTextBox
             // 
             fixedNameTextBox.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             fixedNameTextBox.Font = new Font("Yu Gothic UI", 18F);
-            fixedNameTextBox.Location = new Point(3, 88);
+            fixedNameTextBox.Location = new Point(2, 40);
+            fixedNameTextBox.Margin = new Padding(2, 1, 2, 1);
             fixedNameTextBox.Name = "fixedNameTextBox";
-            fixedNameTextBox.Size = new Size(477, 71);
+            fixedNameTextBox.Size = new Size(256, 39);
             fixedNameTextBox.TabIndex = 26;
             // 
             // fixedCategoryComboBox
@@ -172,28 +182,30 @@
             fixedCategoryComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
             fixedCategoryComboBox.Font = new Font("Yu Gothic UI", 18F);
             fixedCategoryComboBox.FormattingEnabled = true;
-            fixedCategoryComboBox.Items.AddRange(new object[] { "食費", "生活用品費", "交際費", "交通費", "衣服費", "教養娯楽費", "医療費", "特別費", "通信費", "車両費", "住居費", "水道光熱費", "税金・社会保険料", "保険料", "給料", "年金", "その他の収入" });
-            fixedCategoryComboBox.Location = new Point(486, 87);
+            fixedCategoryComboBox.Location = new Point(262, 39);
+            fixedCategoryComboBox.Margin = new Padding(2, 1, 2, 1);
             fixedCategoryComboBox.Name = "fixedCategoryComboBox";
-            fixedCategoryComboBox.Size = new Size(477, 73);
+            fixedCategoryComboBox.Size = new Size(256, 40);
             fixedCategoryComboBox.TabIndex = 27;
             // 
             // fixedNameLabel
             // 
             fixedNameLabel.AutoSize = true;
             fixedNameLabel.Font = new Font("Yu Gothic UI", 19.875F);
-            fixedNameLabel.Location = new Point(3, 0);
+            fixedNameLabel.Location = new Point(2, 0);
+            fixedNameLabel.Margin = new Padding(2, 0, 2, 0);
             fixedNameLabel.Name = "fixedNameLabel";
-            fixedNameLabel.Size = new Size(136, 71);
+            fixedNameLabel.Size = new Size(71, 37);
             fixedNameLabel.TabIndex = 0;
             fixedNameLabel.Text = "名前";
             // 
             // fixedDeleteButton
             // 
             fixedDeleteButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            fixedDeleteButton.Location = new Point(1947, 287);
+            fixedDeleteButton.Location = new Point(1048, 135);
+            fixedDeleteButton.Margin = new Padding(2, 1, 2, 1);
             fixedDeleteButton.Name = "fixedDeleteButton";
-            fixedDeleteButton.Size = new Size(225, 75);
+            fixedDeleteButton.Size = new Size(121, 35);
             fixedDeleteButton.TabIndex = 26;
             fixedDeleteButton.Text = "削除";
             fixedDeleteButton.UseVisualStyleBackColor = true;
@@ -202,9 +214,10 @@
             // fixedAddButton
             // 
             fixedAddButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            fixedAddButton.Location = new Point(2201, 287);
+            fixedAddButton.Location = new Point(1185, 135);
+            fixedAddButton.Margin = new Padding(2, 1, 2, 1);
             fixedAddButton.Name = "fixedAddButton";
-            fixedAddButton.Size = new Size(225, 75);
+            fixedAddButton.Size = new Size(121, 35);
             fixedAddButton.TabIndex = 27;
             fixedAddButton.Text = "追加";
             fixedAddButton.UseVisualStyleBackColor = true;
@@ -213,9 +226,10 @@
             // closeButton
             // 
             closeButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            closeButton.Location = new Point(2204, 1311);
+            closeButton.Location = new Point(1187, 615);
+            closeButton.Margin = new Padding(2, 1, 2, 1);
             closeButton.Name = "closeButton";
-            closeButton.Size = new Size(225, 75);
+            closeButton.Size = new Size(121, 35);
             closeButton.TabIndex = 28;
             closeButton.Text = "閉じる";
             closeButton.UseVisualStyleBackColor = true;
@@ -244,26 +258,28 @@
             dataGridViewCellStyle2.SelectionForeColor = SystemColors.HighlightText;
             dataGridViewCellStyle2.WrapMode = DataGridViewTriState.False;
             fixedCostsDataGridView.DefaultCellStyle = dataGridViewCellStyle2;
-            fixedCostsDataGridView.Location = new Point(12, 397);
+            fixedCostsDataGridView.Location = new Point(6, 186);
+            fixedCostsDataGridView.Margin = new Padding(2, 1, 2, 1);
             fixedCostsDataGridView.Name = "fixedCostsDataGridView";
             fixedCostsDataGridView.ReadOnly = true;
             fixedCostsDataGridView.RowHeadersWidth = 82;
             fixedCostsDataGridView.RowTemplate.Height = 50;
             fixedCostsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            fixedCostsDataGridView.Size = new Size(2417, 870);
+            fixedCostsDataGridView.Size = new Size(1301, 408);
             fixedCostsDataGridView.TabIndex = 29;
             // 
             // FixedCostForm
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(2441, 1398);
+            ClientSize = new Size(1314, 655);
             Controls.Add(fixedCostsDataGridView);
             Controls.Add(closeButton);
             Controls.Add(fixedAddButton);
             Controls.Add(fixedDeleteButton);
             Controls.Add(fixedTableLayoutPanel);
             Controls.Add(guideLabel);
+            Margin = new Padding(2, 1, 2, 1);
             Name = "FixedCostForm";
             Text = "固定費の設定";
             fixedTableLayoutPanel.ResumeLayout(false);

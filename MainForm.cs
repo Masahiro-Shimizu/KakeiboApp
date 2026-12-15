@@ -456,6 +456,14 @@ namespace KakeiboApp
                 expenseRadioButton.Checked = true;
             }
         }
+
+        private void summaryToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // 1. 集計画面を作る(全部のデータと、今見ている月を渡す)
+            var summaryForm = new SummaryForm(records,currentMonth);
+            // 2. 集計画面を開く(閉じるまでメイン画面は触れない)
+            summaryForm.ShowDialog();
+        }
         #endregion
 
         #region 画面表示
@@ -694,6 +702,7 @@ namespace KakeiboApp
 
 
         #endregion
+
 
         
     }

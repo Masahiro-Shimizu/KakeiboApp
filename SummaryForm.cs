@@ -27,11 +27,8 @@ namespace KakeiboApp
             this.records = records;
             this.currentMonth = new DateTime(month.Year, month.Month, 1);
             monthPicker.Value = currentMonth;
-        }
-
-        private void closeButton_Click(object sender, EventArgs e)
-        {
-            this.Close();
+            // 表示を「選んだ年月の分」に更新するメソッド
+            RefreshSummary();
         }
 
         private void prevMonthButton_Click(object sender, EventArgs e)
@@ -48,5 +45,43 @@ namespace KakeiboApp
         {
             this.Close();
         }
+
+        private void monthPicker_ValueChanged(object sender, EventArgs e)
+        {
+            // ピッカーで選ばれた年月を currentMonth に入れる(1日にそろえる)→ RefreshDisplay → 合計も更新
+            currentMonth = new DateTime(monthPicker.Value.Year, monthPicker.Value.Month, 1);
+
+            // 表示を「選んだ年月の分」に更新するメソッド
+            RefreshSummary();
+        }
+
+        private void RefreshSummary()
+        {
+            // グラフ①:その月の支出をカテゴリー別の横棒で出す
+            // 1. グラフを空にする(前の月の棒が残らないように)
+            categoryPlot.Plot.Clear();
+            // 2. その月のカテゴリー別の合計をもらう(GetCategoryTotals)
+            var totals = SummaryCalculator.GetCategoryTotals(records, currentMonth);
+            // 3. 金額を double の配列にする(ScottPlot は double で受け取る)
+            double[] values = totals.Select(t => (double)t.Amount).ToArray();
+            // 4. の前に:棒を置く高さを決める(食費を一番上にする)
+            double[] positions = Enumerable.Range(0, totals.Count)
+                .Select(i => (double)(totals.Count - 1 - i))
+                .ToArray();
+            // 4. 横棒グラフを足す(高さと金額の両方を渡す)
+            var bars = categoryPlot.Plot.Add.Bars(positions, values);
+            bars.Horizontal = true;
+
+            // 5. 縦の目盛りにカテゴリー名を出す
+            string[] labels = totals.Select(t => t.Category).ToArray();
+            categoryPlot.Plot.Axes.Left.SetTicks(positions, labels);
+
+            // 6. 日本語が出るようにフォントを合わせる
+            categoryPlot.Plot.Font.Set("Yu Gothic UI");
+            // 7. 描き直す
+            categoryPlot.Refresh();
+        }
+
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using ScottPlot.TickGenerators.TimeUnits;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -32,6 +33,35 @@ namespace KakeiboApp
             }
 
             // 5. 14件そろったリストを返す
+            return totals;
+        }
+
+        public static List<MonthlyTotal> GetMonthlyTotals(IEnumerable<Record> records, int year)
+        {
+            // その年の収入と支出の合計を、月ごとに出す
+            // 1. 受け取ったデータから、その年の分だけに絞る
+            var yearRecords = records.Where(r => r.Date.Year == year);
+            // 2. 結果のリストを用意する
+            var totals = new List<MonthlyTotal>();
+            // 3. 1月〜12月を、1つずつ順番に回す
+            for (int month = 1; month <= 12; month++)
+            {
+                // 4. その月の収入の合計と、支出の合計を出す
+                //int yearAmount = monthRecords.Where(r => r.IsIncome).Sum(r => r.Amount && r.Date.Month == month);
+                //int yearExpense = monthRecords.Where(r => !r.IsIncome).Sum(r => r.Amount && r.Date.Month == month);
+                int income = yearRecords.Where(r => r.IsIncome && r.Date.Month == month).Sum(r => r.Amount);
+                int expense = yearRecords.Where(r => !r.IsIncome && r.Date.Month == month).Sum(r => r.Amount);
+                // 5. MonthlyTotal を作って、結果のリストに入れる
+                var total = new MonthlyTotal
+                {
+                    Month = month,
+                    Income = income,
+                    Expense = expense
+                };
+                totals.Add(total);
+            }
+
+            // 6. 12件そろったリストを返す
             return totals;
         }
     }

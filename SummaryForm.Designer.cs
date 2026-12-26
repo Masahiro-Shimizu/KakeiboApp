@@ -34,9 +34,9 @@
             summaryTabControl = new TabControl();
             monthTabPage = new TabPage();
             categoryPlot = new ScottPlot.WinForms.FormsPlot();
+            monthTotalLabel = new Label();
             TabPage = new TabPage();
             yearPlot = new ScottPlot.WinForms.FormsPlot();
-            closeButton = new Button();
             summaryCloseButton = new Button();
             summaryTabControl.SuspendLayout();
             monthTabPage.SuspendLayout();
@@ -45,10 +45,10 @@
             // 
             // prevMonthButton
             // 
-            prevMonthButton.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            prevMonthButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
             prevMonthButton.Location = new Point(12, 12);
             prevMonthButton.Name = "prevMonthButton";
-            prevMonthButton.Size = new Size(27, 27);
+            prevMonthButton.Size = new Size(43, 39);
             prevMonthButton.TabIndex = 0;
             prevMonthButton.Text = "◀";
             prevMonthButton.UseVisualStyleBackColor = true;
@@ -58,20 +58,20 @@
             // 
             monthPicker.CalendarFont = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
             monthPicker.CustomFormat = "yyyy年MM月";
-            monthPicker.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            monthPicker.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
             monthPicker.Format = DateTimePickerFormat.Custom;
-            monthPicker.Location = new Point(45, 14);
+            monthPicker.Location = new Point(61, 12);
             monthPicker.Name = "monthPicker";
-            monthPicker.Size = new Size(155, 29);
+            monthPicker.Size = new Size(155, 39);
             monthPicker.TabIndex = 1;
             monthPicker.ValueChanged += monthPicker_ValueChanged;
             // 
             // nextMonthButton
             // 
-            nextMonthButton.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            nextMonthButton.Location = new Point(206, 12);
+            nextMonthButton.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            nextMonthButton.Location = new Point(222, 10);
             nextMonthButton.Name = "nextMonthButton";
-            nextMonthButton.Size = new Size(37, 26);
+            nextMonthButton.Size = new Size(48, 44);
             nextMonthButton.TabIndex = 2;
             nextMonthButton.Text = "▶";
             nextMonthButton.UseVisualStyleBackColor = true;
@@ -79,22 +79,25 @@
             // 
             // summaryTabControl
             // 
+            summaryTabControl.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             summaryTabControl.Controls.Add(monthTabPage);
             summaryTabControl.Controls.Add(TabPage);
+            summaryTabControl.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
             summaryTabControl.Location = new Point(12, 62);
             summaryTabControl.Name = "summaryTabControl";
             summaryTabControl.SelectedIndex = 0;
-            summaryTabControl.Size = new Size(960, 361);
+            summaryTabControl.Size = new Size(960, 425);
             summaryTabControl.TabIndex = 3;
             // 
             // monthTabPage
             // 
             monthTabPage.Controls.Add(categoryPlot);
+            monthTabPage.Controls.Add(monthTotalLabel);
             monthTabPage.Font = new Font("Yu Gothic UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            monthTabPage.Location = new Point(4, 24);
+            monthTabPage.Location = new Point(4, 41);
             monthTabPage.Name = "monthTabPage";
             monthTabPage.Padding = new Padding(3);
-            monthTabPage.Size = new Size(952, 333);
+            monthTabPage.Size = new Size(952, 380);
             monthTabPage.TabIndex = 0;
             monthTabPage.Text = "月別";
             monthTabPage.UseVisualStyleBackColor = true;
@@ -102,11 +105,24 @@
             // categoryPlot
             // 
             categoryPlot.Dock = DockStyle.Fill;
+            categoryPlot.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
             categoryPlot.Location = new Point(3, 3);
             categoryPlot.Margin = new Padding(2);
+            categoryPlot.MinimumSize = new Size(940, 330);
             categoryPlot.Name = "categoryPlot";
-            categoryPlot.Size = new Size(946, 327);
+            categoryPlot.Size = new Size(946, 331);
             categoryPlot.TabIndex = 0;
+            // 
+            // monthTotalLabel
+            // 
+            monthTotalLabel.Dock = DockStyle.Bottom;
+            monthTotalLabel.Font = new Font("Yu Gothic UI", 18F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            monthTotalLabel.Location = new Point(3, 334);
+            monthTotalLabel.Name = "monthTotalLabel";
+            monthTotalLabel.Size = new Size(946, 43);
+            monthTotalLabel.TabIndex = 1;
+            monthTotalLabel.Text = "label1";
+            monthTotalLabel.TextAlign = ContentAlignment.MiddleRight;
             // 
             // TabPage
             // 
@@ -115,7 +131,7 @@
             TabPage.Location = new Point(4, 24);
             TabPage.Name = "TabPage";
             TabPage.Padding = new Padding(3);
-            TabPage.Size = new Size(952, 333);
+            TabPage.Size = new Size(952, 381);
             TabPage.TabIndex = 1;
             TabPage.Text = "年別";
             TabPage.UseVisualStyleBackColor = true;
@@ -126,22 +142,17 @@
             yearPlot.Location = new Point(3, 3);
             yearPlot.Margin = new Padding(2);
             yearPlot.Name = "yearPlot";
-            yearPlot.Size = new Size(946, 327);
+            yearPlot.Size = new Size(946, 375);
             yearPlot.TabIndex = 0;
-            // 
-            // closeButton
-            // 
-            closeButton.Location = new Point(0, 0);
-            closeButton.Name = "closeButton";
-            closeButton.Size = new Size(75, 23);
-            closeButton.TabIndex = 6;
             // 
             // summaryCloseButton
             // 
-            summaryCloseButton.Location = new Point(869, 437);
+            summaryCloseButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            summaryCloseButton.Font = new Font("Yu Gothic UI", 15.75F, FontStyle.Regular, GraphicsUnit.Point, 128);
+            summaryCloseButton.Location = new Point(869, 492);
             summaryCloseButton.Margin = new Padding(2);
             summaryCloseButton.Name = "summaryCloseButton";
-            summaryCloseButton.Size = new Size(99, 30);
+            summaryCloseButton.Size = new Size(103, 39);
             summaryCloseButton.TabIndex = 5;
             summaryCloseButton.Text = "閉じる";
             summaryCloseButton.UseVisualStyleBackColor = true;
@@ -151,9 +162,8 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(984, 476);
+            ClientSize = new Size(984, 533);
             Controls.Add(summaryCloseButton);
-            Controls.Add(closeButton);
             Controls.Add(summaryTabControl);
             Controls.Add(nextMonthButton);
             Controls.Add(monthPicker);
@@ -174,9 +184,9 @@
         private TabControl summaryTabControl;
         private TabPage monthTabPage;
         private TabPage TabPage;
-        private Button closeButton;
         private Button summaryCloseButton;
         private ScottPlot.WinForms.FormsPlot categoryPlot;
         private ScottPlot.WinForms.FormsPlot yearPlot;
+        private Label monthTotalLabel;
     }
 }

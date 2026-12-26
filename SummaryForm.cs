@@ -23,6 +23,10 @@ namespace KakeiboApp
         public SummaryForm(IEnumerable<Record> records, DateTime month)
         {
             InitializeComponent();
+            // Windows の拡大/縮小に合わせて、グラフの文字や線も大きくする
+            categoryPlot.Plot.ScaleFactor = categoryPlot.DeviceDpi / 96.0;
+            // グラフをマウスで拡大・縮小・移動できないようにする
+            categoryPlot.UserInputProcessor.Disable();
 
             this.records = records;
             this.currentMonth = new DateTime(month.Year, month.Month, 1);
@@ -72,12 +76,33 @@ namespace KakeiboApp
             var bars = categoryPlot.Plot.Add.Bars(positions, values);
             bars.Horizontal = true;
 
+            // 4-2. 棒の先に金額を出す
+            foreach (var bar in bars.Bars)
+            {
+                bar.Label = bar.Value.ToString("N0") + "円";
+            }
+            bars.ValueLabelStyle.FontSize = 20;
+
             // 5. 縦の目盛りにカテゴリー名を出す
             string[] labels = totals.Select(t => t.Category).ToArray();
             categoryPlot.Plot.Axes.Left.SetTicks(positions, labels);
 
             // 6. 日本語が出るようにフォントを合わせる
             categoryPlot.Plot.Font.Set("Yu Gothic UI");
+            // 横の目盛りを0からにする(一番長い棒の金額が切れないように、右に余白をとる)
+            double maxValue = values.Max();
+            if (maxValue == 0)
+            {
+                maxValue = 1000;   // 記録がない月は、0〜1,000円の目盛りにする
+            }
+            categoryPlot.Plot.Axes.SetLimitsX(0, maxValue * 1.15);
+
+            //読みやすいように、文字を大きくする
+            categoryPlot.Plot.Axes.Left.TickLabelStyle.FontSize = 20;     // カテゴリー名
+            categoryPlot.Plot.Axes.Bottom.TickLabelStyle.FontSize = 14;   // 下の金額の目盛り
+            // 合計を出す
+            int total = totals.Sum(t => t.Amount);
+            monthTotalLabel.Text = $"支出の合計 {total:N0}円";
             // 7. 描き直す
             categoryPlot.Refresh();
         }

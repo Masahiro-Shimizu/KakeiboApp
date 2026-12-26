@@ -35,6 +35,7 @@
             ファイルToolStripMenuItem = new ToolStripMenuItem();
             設定ToolStripMenuItem = new ToolStripMenuItem();
             fixedCostToolStripMenuItem = new ToolStripMenuItem();
+            summaryToolStripMenuItem = new ToolStripMenuItem();
             categoryComboBox = new ComboBox();
             categoryLabel = new Label();
             memoLabel = new Label();
@@ -63,7 +64,6 @@
             fixedCostComboBox = new ComboBox();
             fixedCostButton = new Button();
             summaryPanel = new Panel();
-            summaryToolStripMenuItem = new ToolStripMenuItem();
             menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)recordsDataGridView).BeginInit();
             inputTableLayoutPanel.SuspendLayout();
@@ -114,6 +114,13 @@
             fixedCostToolStripMenuItem.Size = new Size(180, 34);
             fixedCostToolStripMenuItem.Text = "固定費設定";
             fixedCostToolStripMenuItem.Click += fixedCostToolStripMenuItem_Click;
+            // 
+            // summaryToolStripMenuItem
+            // 
+            summaryToolStripMenuItem.Name = "summaryToolStripMenuItem";
+            summaryToolStripMenuItem.Size = new Size(180, 34);
+            summaryToolStripMenuItem.Text = "集計";
+            summaryToolStripMenuItem.Click += summaryToolStripMenuItem_Click;
             // 
             // categoryComboBox
             // 
@@ -220,7 +227,7 @@
             recordsDataGridView.RowHeadersWidth = 82;
             recordsDataGridView.RowTemplate.Height = 50;
             recordsDataGridView.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            recordsDataGridView.Size = new Size(1297, 678);
+            recordsDataGridView.Size = new Size(1297, 434);
             recordsDataGridView.TabIndex = 12;
             recordsDataGridView.CellClick += recordsDataGridView_CellClick;
             // 
@@ -255,7 +262,7 @@
             summaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             summaryLabel.AutoSize = true;
             summaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            summaryLabel.Location = new Point(12, 21);
+            summaryLabel.Location = new Point(12, 1);
             summaryLabel.Margin = new Padding(2, 0, 2, 0);
             summaryLabel.Name = "summaryLabel";
             summaryLabel.Size = new Size(71, 37);
@@ -340,7 +347,7 @@
             totalSummaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             totalSummaryLabel.AutoSize = true;
             totalSummaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            totalSummaryLabel.Location = new Point(12, 119);
+            totalSummaryLabel.Location = new Point(12, 99);
             totalSummaryLabel.Margin = new Padding(2, 0, 2, 0);
             totalSummaryLabel.Name = "totalSummaryLabel";
             totalSummaryLabel.Size = new Size(98, 37);
@@ -352,7 +359,7 @@
             yearSummaryLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             yearSummaryLabel.AutoSize = true;
             yearSummaryLabel.Font = new Font("Yu Gothic UI", 19.875F, FontStyle.Regular, GraphicsUnit.Point, 128);
-            yearSummaryLabel.Location = new Point(11, 69);
+            yearSummaryLabel.Location = new Point(11, 49);
             yearSummaryLabel.Margin = new Padding(2, 0, 2, 0);
             yearSummaryLabel.Name = "yearSummaryLabel";
             yearSummaryLabel.Size = new Size(71, 37);
@@ -491,23 +498,16 @@
             summaryPanel.Controls.Add(yearSummaryLabel);
             summaryPanel.Controls.Add(totalSummaryLabel);
             summaryPanel.Dock = DockStyle.Bottom;
-            summaryPanel.Location = new Point(0, 468);
+            summaryPanel.Location = new Point(0, 785);
             summaryPanel.Name = "summaryPanel";
-            summaryPanel.Size = new Size(1320, 165);
+            summaryPanel.Size = new Size(1320, 145);
             summaryPanel.TabIndex = 33;
-            // 
-            // summaryToolStripMenuItem
-            // 
-            summaryToolStripMenuItem.Name = "summaryToolStripMenuItem";
-            summaryToolStripMenuItem.Size = new Size(180, 34);
-            summaryToolStripMenuItem.Text = "集計";
-            summaryToolStripMenuItem.Click += summaryToolStripMenuItem_Click;
             // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1320, 633);
+            ClientSize = new Size(1320, 930);
             Controls.Add(summaryPanel);
             Controls.Add(fixedCostButton);
             Controls.Add(fixedCostComboBox);

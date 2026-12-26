@@ -21,8 +21,8 @@ namespace KakeiboApp
          * ファイル名を使っているのは、このクラスの中の Load() と Save() だけ。だから外から見えなくていい(private でいい)
          */
         // 保存ファイルの定数
-        private const string FixedCostsFileName = "kakeibofixedcostrecords.json";
-        private const string BrokenFixedCostsFileName = "kakeibofixedcostrecords_broken.json";
+        private static readonly string FixedCostsFileName = DataFolder.GetFilePath("kakeibofixedcostrecords.json");
+        private static readonly string BrokenFixedCostsFileName = DataFolder.GetFilePath("kakeibofixedcostrecords_broken.json");
         #endregion
 
         /* 

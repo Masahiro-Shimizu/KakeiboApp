@@ -31,9 +31,10 @@ namespace KakeiboApp
         // recordsは画面に通知を出さないのでListに変更
         private readonly List<Record> records = new List<Record>();
 
-        // 収支のデータの一覧のファイル名を入れておく定数(constなので)
-        private const string RecordsFileName = "kakeiborecords.json";
-        private const string BrokenRecordsFileName = "kakeiborecords_broken.json";
+        // RecordsFileName が const ではなく static readonly なのはなぜ?
+        //ドキュメントの場所はPCごとに違い、アプリを動かすまで決まらないため
+        private static readonly string RecordsFileName = DataFolder.GetFilePath("kakeiborecords.json");
+        private static readonly string BrokenRecordsFileName = DataFolder.GetFilePath("kakeiborecords_broken.json");
 
         // 表示用の一覧：選んだ年月の分だけを入れておく箱。画面はこっちを映す
         private readonly BindingList<Record> selectedRecords = new BindingList<Record>();
